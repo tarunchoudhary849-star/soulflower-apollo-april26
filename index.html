@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0A2E1F">
+<title>Soulflower Apollo</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Outfit',sans-serif;background:#FDFCF9;max-width:480px;margin:0 auto;min-height:100vh;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+input,textarea,select,button{font-family:inherit;outline:none}
+.mono{font-family:'DM Mono',monospace}
+.screen{display:none;padding:20px 16px 90px}
+.screen.active{display:block}
+.navbar{position:fixed;bottom:0;left:0;right:0;background:#FDFCF9;border-top:1px solid #E8E6DF;display:flex;justify-content:space-around;padding:6px 0 max(8px,env(safe-area-inset-bottom,8px));padding-bottom:max(8px,constant(safe-area-inset-bottom));z-index:100;max-width:480px;margin:0 auto}
+.navbar button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 12px;cursor:pointer;color:#888780;transition:color .2s;font-family:'DM Mono',monospace}
+.navbar button.active{color:#1D6B4F}
+.navbar button span.ico{font-size:18px;line-height:1}
+.navbar button span.lbl{font-size:10px}
+.card{background:#F6F5F0;border-radius:12px;padding:14px;margin-bottom:10px}
+.card-white{background:#FDFCF9;border:1.5px solid #E8E6DF;border-radius:12px;padding:16px;margin-bottom:12px}
+.btn-primary{width:100%;padding:16px;border-radius:12px;border:none;background:#1D9E75;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.btn-primary:disabled{background:#D3D1C7;cursor:default}
+.input{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #D3D1C7;font-size:16px;background:#FDFCF9}
+.input-sm{width:60px;padding:8px 10px;border-radius:8px;border:1.5px solid #D3D1C7;font-size:16px;text-align:center;font-family:'DM Mono',monospace}
+.check-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;margin-bottom:6px;border-radius:8px;border:1.5px solid #E8E6DF;background:#FDFCF9;cursor:pointer;text-align:left}
+.check-btn.checked{border-color:#5DCAA5;background:#E1F5EE}
+.check-dot{width:20px;height:20px;border-radius:6px;background:#E8E6DF;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
+.check-btn.checked .check-dot{background:#1D9E75}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-family:'DM Mono',monospace}
+.pill{display:inline-block;padding:6px 12px;border-radius:8px;font-size:12px;font-family:'DM Mono',monospace;margin:0 6px 6px 0}
+.progress-bar{background:rgba(0,0,0,.06);border-radius:6px;height:8px;overflow:hidden}
+.progress-fill{height:100%;border-radius:6px;transition:width .5s}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fade-in{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.login-bg{min-height:100vh;background:linear-gradient(165deg,#0A2E1F 0%,#143D2B 40%,#1D6B4F 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.sup-btn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;width:100%;transition:all .15s;text-align:left}
+.sup-btn.selected{background:rgba(29,158,117,.35);border:1.5px solid #5DCAA5}
+.expand-content{display:none;margin-top:14px;padding-top:14px;border-top:1px solid #E8E6DF}
+.expand-content.open{display:block}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="loginScreen" class="login-bg">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="mono" style="font-size:13px;letter-spacing:4px;color:#97C459;margin-bottom:8px">SOULFLOWER</div>
+    <div style="font-size:28px;font-weight:700;color:#fff;line-height:1.2">Apollo Supervisor</div>
+    <div class="mono" style="font-size:13px;color:#5DCAA5;margin-top:6px">Playbook App — April 2025</div>
+  </div>
+  <div style="width:100%;max-width:360px;background:rgba(255,255,255,.06);border-radius:16px;padding:20px;border:1px solid rgba(255,255,255,.1)">
+    <div class="mono" style="font-size:12px;color:#9FE1CB;margin-bottom:12px">SELECT YOUR NAME</div>
+    <div id="supList" style="display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto"></div>
+    <button id="loginBtn" disabled onclick="doLogin()" style="width:100%;margin-top:16px;padding:14px;border-radius:10px;border:none;background:rgba(255,255,255,.08);color:rgba(255,255,255,.3);font-size:15px;font-weight:600;cursor:default">Enter Playbook →</button>
+  </div>
+  <div class="mono" style="margin-top:20px;font-size:11px;color:rgba(255,255,255,.3)">National Target: 20,000 units | 14 team members</div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div id="dashboardScreen" class="screen">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px">
+    <div>
+      <div class="mono" style="font-size:11px;color:#888780;letter-spacing:2px">SUPERVISOR</div>
+      <div id="dashName" style="font-size:22px;font-weight:700;color:#143D2B"></div>
+      <div id="dashRegion" class="mono" style="font-size:12px;color:#639922"></div>
+    </div>
+    <div id="syncBadge" class="mono" style="display:flex;align-items:center;gap:6px;font-size:11px"></div>
+  </div>
+  <div style="background:linear-gradient(135deg,#143D2B,#1D6B4F);border-radius:14px;padding:20px;margin-bottom:16px;color:#fff">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="mono" style="font-size:11px;color:#9FE1CB;letter-spacing:1px">APRIL TARGET</div>
+      <div id="dashTarget" style="font-size:24px;font-weight:700"></div>
+    </div>
+    <div style="background:rgba(255,255,255,.15);border-radius:8px;height:10px;margin-bottom:8px;overflow:hidden">
+      <div id="dashProgressBar" style="height:100%;border-radius:8px;transition:width .5s"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between" class="mono" style="font-size:11px">
+      <span id="dashUnits" style="color:#9FE1CB;font-size:11px"></span>
+      <span id="dashPct" style="color:#fff;font-size:11px"></span>
+    </div>
+  </div>
+  <div class="grid-3" style="margin-bottom:16px">
+    <div class="card" style="text-align:center"><div id="dashDaily" style="font-size:22px;font-weight:700;color:#143D2B"></div><div class="mono" style="font-size:10px;color:#888780;margin-top:2px">Daily Target</div></div>
+    <div class="card" style="text-align:center"><div id="dashVisitDay" style="font-size:22px;font-weight:700;color:#143D2B"></div><div class="mono" style="font-size:10px;color:#888780;margin-top:2px">Stores/Day</div></div>
+    <div class="card" style="text-align:center"><div id="dashToday" style="font-size:22px;font-weight:700;color:#143D2B"></div><div class="mono" style="font-size:10px;color:#888780;margin-top:2px">Today</div></div>
+  </div>
+  <div id="dashTip" style="background:#FFFBEB;border:1px solid #FAC775;border-radius:12px;padding:14px;margin-bottom:16px"></div>
+  <div class="grid-2">
+    <button onclick="nav('visit')" style="background:#E1F5EE;border:1.5px solid #5DCAA5;border-radius:12px;padding:16px;cursor:pointer;text-align:left"><div style="font-size:20px;margin-bottom:6px">◎</div><div style="font-size:14px;font-weight:600;color:#085041">Log Store Visit</div><div class="mono" style="font-size:11px;color:#0F6E56;margin-top:4px">Record today's visit</div></button>
+    <button onclick="nav('weekly')" style="background:#E6F1FB;border:1.5px solid #85B7EB;border-radius:12px;padding:16px;cursor:pointer;text-align:left"><div style="font-size:20px;margin-bottom:6px">▤</div><div style="font-size:14px;font-weight:600;color:#0C447C">Weekly Tracker</div><div class="mono" style="font-size:11px;color:#185FA5;margin-top:4px">Fill Friday report</div></button>
+    <button onclick="nav('products')" style="background:#FAEEDA;border:1.5px solid #FAC775;border-radius:12px;padding:16px;cursor:pointer;text-align:left"><div style="font-size:20px;margin-bottom:6px">◈</div><div style="font-size:14px;font-weight:600;color:#633806">Product Bible</div><div class="mono" style="font-size:11px;color:#854F0B;margin-top:4px">USPs & pitches</div></button>
+    <button onclick="nav('region')" style="background:#FBEAF0;border:1.5px solid #ED93B1;border-radius:12px;padding:16px;cursor:pointer;text-align:left"><div style="font-size:20px;margin-bottom:6px">◇</div><div style="font-size:14px;font-weight:600;color:#72243E">My Region</div><div class="mono" style="font-size:11px;color:#993556;margin-top:4px">SKU targets & areas</div></button>
+  </div>
+  <button onclick="nav('sync')" style="width:100%;margin-top:14px;padding:14px;border-radius:12px;border:1.5px solid #B4B2A9;background:#F6F5F0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-size:16px">↗</span><span style="font-size:13px;font-weight:600;color:#444441">Sync to Google Sheet</span></button>
+  <button onclick="switchUser()" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1.5px solid #D3D1C7;background:transparent;color:#888780;font-size:12px;cursor:pointer" class="mono">Switch Supervisor Account</button>
+
+</div>
+
+<!-- ===== STORE VISIT ===== -->
+<div id="visitScreen" class="screen">
+  <div class="mono" style="font-size:11px;color:#888780;letter-spacing:2px;margin-bottom:4px">LOG STORE VISIT</div>
+  <div style="font-size:20px;font-weight:700;color:#143D2B;margin-bottom:20px">Store Visit Form</div>
+  <div style="margin-bottom:16px">
+    <label class="mono" style="font-size:12px;color:#5F5E5A;display:block;margin-bottom:6px">Store Name *</label>
+    <input id="vStoreName" class="input" placeholder="e.g. Apollo Pharmacy, MG Road">
+  </div>
+  <div style="margin-bottom:16px">
+    <label class="mono" style="font-size:12px;color:#5F5E5A;display:block;margin-bottom:8px">Units Available per SKU</label>
+    <div id="vSkuInputs"></div>
+    <div id="vTotal" class="mono" style="text-align:right;font-size:13px;font-weight:600;color:#1D6B4F;margin-top:4px">Total: 0 units</div>
+  </div>
+  <div style="margin-bottom:16px">
+    <label class="mono" style="font-size:12px;color:#5F5E5A;display:block;margin-bottom:8px">Visit Checklist</label>
+    <div id="vChecks"></div>
+  </div>
+  <div style="margin-bottom:16px">
+    <label class="mono" style="font-size:12px;color:#5F5E5A;display:block;margin-bottom:6px">Shelf Photo</label>
+    <input type="file" accept="image/*,capture=camera" id="vPhoto" style="display:none" onchange="handlePhoto(this)">
+    <button onclick="document.getElementById('vPhoto').click()" id="vPhotoBtn" style="width:100%;padding:16px;border-radius:10px;border:2px dashed #D3D1C7;background:#FDFCF9;cursor:pointer;text-align:center">
+      <div style="font-size:24px;margin-bottom:4px">📸</div>
+      <div style="font-size:13px;color:#888780">Tap to take shelf photo</div>
+    </button>
+  </div>
+  <div style="margin-bottom:20px">
+    <label class="mono" style="font-size:12px;color:#5F5E5A;display:block;margin-bottom:6px">Notes / Issues</label>
+    <textarea id="vNotes" class="input" placeholder="e.g. Stock low on Water Spray..." rows="3" style="resize:vertical"></textarea>
+  </div>
+  <button onclick="submitVisit()" class="btn-primary">Submit Visit ✓</button>
+  <div id="vSuccess" style="display:none;padding:30px 0">
+    <div style="text-align:center">
+      <div style="font-size:48px;margin-bottom:16px">✓</div>
+      <div style="font-size:20px;font-weight:700;color:#0F6E56">Visit Saved!</div>
+      <div id="vSuccessInfo" class="mono" style="font-size:13px;color:#639922;margin-top:8px"></div>
+      <div class="mono" style="font-size:11px;color:#888780;margin-top:4px">Will sync when you tap Sync</div>
+    </div>
+    <div id="vWhatsappBox" style="display:none;margin-top:20px;background:#E1F5EE;border:1.5px solid #5DCAA5;border-radius:14px;padding:16px;text-align:center">
+      <div style="font-size:14px;font-weight:600;color:#085041;margin-bottom:4px">Share visit report on WhatsApp</div>
+      <div class="mono" style="font-size:11px;color:#0F6E56;margin-bottom:12px">Send visit details + photo to your group</div>
+      <button onclick="shareToWhatsApp()" style="width:100%;padding:14px;border-radius:10px;border:none;background:#25D366;color:#fff;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.059 2.284 7.034L.789 23.492a.5.5 0 00.611.611l4.458-1.495A11.943 11.943 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-2.37 0-4.567-.7-6.414-1.9l-.45-.277-2.664.893.893-2.664-.277-.45A9.963 9.963 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        Share on WhatsApp
+      </button>
+    </div>
+    <div id="vNoPhotoBox" style="display:none;margin-top:20px;background:#FFFBEB;border:1px solid #FAC775;border-radius:12px;padding:14px;text-align:center">
+      <div class="mono" style="font-size:12px;color:#854F0B">No photo taken — remember to click a shelf photo next time!</div>
+    </div>
+    <button onclick="nav('visit')" style="width:100%;margin-top:16px;padding:14px;border-radius:10px;border:1.5px solid #D3D1C7;background:#F6F5F0;color:#444441;font-size:14px;font-weight:600;cursor:pointer">Log Another Visit</button>
+    <button onclick="nav('dashboard')" style="width:100%;margin-top:8px;padding:12px;border-radius:10px;border:none;background:transparent;color:#888780;font-size:13px;cursor:pointer" class="mono">Back to Dashboard</button>
+  </div>
+</div>
+
+<!-- ===== WEEKLY TRACKER ===== -->
+<div id="weeklyScreen" class="screen">
+  <div class="mono" style="font-size:11px;color:#888780;letter-spacing:2px;margin-bottom:4px">WEEKLY TRACKER</div>
+  <div style="font-size:20px;font-weight:700;color:#143D2B;margin-bottom:4px">Fill Every Friday</div>
+  <div id="weeklyTargetLabel" class="mono" style="font-size:12px;color:#639922;margin-bottom:20px"></div>
+  <div id="weeklyCards"></div>
+  <div class="card" style="margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:600;color:#444441">Monthly Total</span><span id="weeklyTotal" style="font-size:18px;font-weight:700;color:#1D6B4F"></span></div></div>
+</div>
+
+<!-- ===== PRODUCTS ===== -->
+<div id="productsScreen" class="screen">
+  <div class="mono" style="font-size:11px;color:#888780;letter-spacing:2px;margin-bottom:4px">PRODUCT BIBLE</div>
+  <div style="font-size:20px;font-weight:700;color:#143D2B;margin-bottom:4px">Show This to Store Staff</div>
+  <div id="prodLang" class="mono" style="font-size:12px;color:#BA7517;margin-bottom:20px"></div>
+  <div id="productCards"></div>
+</div>
+
+<!-- ===== REGION ===== -->
+<div id="regionScreen" class="screen">
+  <div class="mono" style="font-size:11px;color:#888780;letter-spacing:2px;margin-bottom:4px">MY REGION</div>
+  <div id="regTitle" style="font-size:20px;font-weight:700;color:#143D2B;margin-bottom:4px"></div>
+  <div id="regSub" class="mono" style="font-size:12px;color:#993556;margin-bottom:20px"></div>
+  <div class="mono" style="font-size:12px;color:#5F5E5A;margin-bottom:10px;letter-spacing:1px">DISTRICTS UNDER YOU</div>
+  <div id="regDistricts" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px"></div>
+  <div class="mono" style="font-size:12px;color:#5F5E5A;margin-bottom:10px;letter-spacing:1px">SKU PRIORITY TARGETS</div>
+  <div id="regSkus"></div>
+</div>
+
+<!-- ===== SYNC ===== -->
+<div id="syncScreen" class="screen">
+  <div style="margin-bottom:16px">
+    <div class="mono" style="font-size:11px;color:#888780;letter-spacing:2px;margin-bottom:4px">SYNC DATA</div>
+    <div style="font-size:20px;font-weight:700;color:#143D2B">Send to Google Sheet</div>
+  </div>
+  <div id="syncStatus" style="background:#E1F5EE;border:1.5px solid #5DCAA5;border-radius:12px;padding:12px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+    <div style="width:8px;height:8px;border-radius:50%;background:#1D9E75"></div>
+    <div><div class="mono" style="font-size:12px;font-weight:600;color:#085041">Google Sheet connected</div><div id="syncLastTime" class="mono" style="font-size:11px;color:#0F6E56"></div></div>
+  </div>
+  <div class="grid-3" style="margin-bottom:16px">
+    <div class="card" style="text-align:center"><div id="syncTotalVisits" style="font-size:22px;font-weight:700;color:#143D2B"></div><div class="mono" style="font-size:10px;color:#888780">Total Visits</div></div>
+    <div id="syncPendingCard" class="card" style="text-align:center"><div id="syncPending" style="font-size:22px;font-weight:700"></div><div class="mono" style="font-size:10px;color:#888780">Pending</div></div>
+    <div class="card" style="text-align:center"><div id="syncDoneCount" style="font-size:22px;font-weight:700;color:#143D2B"></div><div class="mono" style="font-size:10px;color:#888780">Syncs Done</div></div>
+  </div>
+  <div id="syncItems" style="margin-bottom:16px"></div>
+  <div id="syncError" style="display:none;background:#FCEBEB;border:1px solid #F09595;border-radius:10px;padding:12px;margin-bottom:12px;font-size:12px;color:#A32D2D"></div>
+  <div id="syncDoneMsg" style="display:none;text-align:center;padding:24px;background:#E1F5EE;border-radius:14px;margin-bottom:12px">
+    <div style="width:48px;height:48px;border-radius:50%;background:#1D9E75;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px">✓</div>
+    <div style="font-size:18px;font-weight:700;color:#085041">Data Synced!</div>
+    <div class="mono" style="font-size:12px;color:#0F6E56;margin-top:6px">Your manager can see your data now</div>
+    <button onclick="nav('dashboard')" style="margin-top:16px;padding:12px 28px;border-radius:10px;border:none;background:#1D9E75;color:#fff;font-size:14px;font-weight:600;cursor:pointer">Back to Dashboard</button>
+  </div>
+  <button id="syncBtn" onclick="doSync()" class="btn-primary">Sync Now ↗</button>
+  <div id="syncHistory" style="margin-top:20px"></div>
+</div>
+
+<!-- ===== NAVBAR ===== -->
+<div class="navbar" id="navbar" style="display:none">
+  <button onclick="nav('dashboard')" data-screen="dashboard"><span class="ico">◉</span><span class="lbl">Home</span></button>
+  <button onclick="nav('visit')" data-screen="visit"><span class="ico">◎</span><span class="lbl">Visit</span></button>
+  <button onclick="nav('weekly')" data-screen="weekly"><span class="ico">▤</span><span class="lbl">Weekly</span></button>
+  <button onclick="nav('products')" data-screen="products"><span class="ico">◈</span><span class="lbl">Products</span></button>
+  <button onclick="nav('region')" data-screen="region"><span class="ico">◇</span><span class="lbl">Region</span></button>
+</div>
+
+<script>
+const WEBHOOK="https://script.google.com/macros/s/AKfycbyAMb6opnZ9bRJ8czBCiVMrx-yPZm6twYssV3Hfdv_AM-chd9mGENIgyFZ3zQ4oqsdflg/exec";
+const SUPS=[
+{name:"ANIL",region:"PAN India (Overseer)",stores:0,target:0,daily:0,vpd:0,lang:"Hindi/English",wt:0,role:"overseer",dist:["All India"],skus:[]},
+{name:"MALAY",region:"PAN India (Overseer)",stores:0,target:0,daily:0,vpd:0,lang:"Hindi/English",wt:0,role:"overseer",dist:["All India"],skus:[]},
+{name:"PAVAN",region:"KN DISTS (North Karnataka)",stores:356,target:2655,daily:102,vpd:15,lang:"Kannada",wt:664,dist:["Bagalkot","Belagavi","Bidar","Ballari","Chitradurga","Davanagere","Dharwad","Gadag","Haveri","Kalburgi","Koppala","Shimogga","Uttarakannada","Vijaypura","Yadgir","Raichur"],skus:[{p:"#1",n:"Water Spray 100ml",c:1113,a:1489,nt:"PUSH HARD"},{p:"#2",n:"Mint Hair Oil 225ml",c:371,a:496,nt:"Good growth"},{p:"#3",n:"Lavender Amla Oil 100ml",c:213,a:285,nt:"Supplementary"},{p:"#4",n:"Redensyl Serum 30ml",c:33,a:44,nt:"Supplementary"},{p:"#5",n:"Pro Vit B5 Shampoo 200ml",c:59,a:79,nt:"Supplementary"}]},
+{name:"PROSENJIT",region:"Bangalore City",stores:350,target:2610,daily:100,vpd:15,lang:"Kannada",wt:652,dist:["Bangalore City"],skus:[{p:"#1",n:"Water Spray 100ml",c:976,a:1306,nt:"PUSH HARD"},{p:"#2",n:"Mint Hair Oil 225ml",c:326,a:436,nt:"Good growth"},{p:"#3",n:"Lavender Amla Oil 100ml",c:175,a:234,nt:"Supplementary"},{p:"#4",n:"Redensyl Serum 30ml",c:188,a:252,nt:"Supplementary"},{p:"#5",n:"Pro Vit B5 Shampoo 200ml",c:32,a:43,nt:"Supplementary"}]},
+{name:"UMAR",region:"Chennai Region",stores:329,target:2453,daily:94,vpd:15,lang:"Tamil",wt:613,dist:["Chennai","Chengalpattu","Kanchipuram","Thiruvallur","Pondicherry","Arakonam","Mahabalipuram","Kelambakkam","Navalur","Ponneri","Vilupuram","Kallakurichi"],skus:[{p:"#1",n:"Water Spray 100ml",c:730,a:977,nt:"PUSH HARD"},{p:"#2",n:"Mint Hair Oil 225ml",c:160,a:214,nt:"Good growth"},{p:"#3",n:"Lavender Amla Oil 100ml",c:155,a:207,nt:"Supplementary"},{p:"#4",n:"Redensyl Serum 30ml",c:149,a:199,nt:"Supplementary"},{p:"#5",n:"Pro Vit B5 Shampoo 200ml",c:40,a:54,nt:"Supplementary"}]},
+{name:"MARUTHI",region:"Hyderabad, Telangana & AP",stores:279,target:2081,daily:80,vpd:13,lang:"Telugu",wt:520,dist:["Hyderabad","Telangana","Vizag","Vijayawada","Tirupati","Andhra Pradesh"],skus:[{p:"#1",n:"Water Spray 100ml",c:921,a:1232,nt:"PUSH HARD"},{p:"#2",n:"Lavender Amla Oil 100ml",c:267,a:357,nt:"Good growth"},{p:"#3",n:"Mint Hair Oil 225ml",c:337,a:451,nt:"Supplementary"},{p:"#4",n:"Redensyl Serum 30ml",c:197,a:264,nt:"Supplementary"},{p:"#5",n:"Pro Vit B5 Shampoo 200ml",c:65,a:87,nt:"Supplementary"}]},
+{name:"PRADIP",region:"West Bengal / Kolkata",stores:266,target:1984,daily:76,vpd:12,lang:"Bengali/Hindi",wt:496,dist:["South 24 Parganas","North 24 Parganas","Howrah","Medinipur","Hooghly","Bardhaman","Malda","Jalpaiguri","Assam","Durgapur","Asansol","Murshidabad"],skus:[{p:"#1",n:"Water Spray 100ml",c:368,a:492,nt:"PUSH HARD"},{p:"#2",n:"Lavender Amla Oil 100ml",c:171,a:229,nt:"Good growth"},{p:"#3",n:"Mint Hair Oil 225ml",c:143,a:191,nt:"Supplementary"},{p:"#4",n:"Redensyl Serum 30ml",c:50,a:67,nt:"Supplementary"},{p:"#5",n:"Pro Vit B5 Shampoo 200ml",c:53,a:71,nt:"Supplementary"}]},
+{name:"RAJAN",region:"Delhi NCR",stores:244,target:1820,daily:70,vpd:14,lang:"Hindi",wt:455,dist:["Delhi","Gurgaon","Faridabad","Chandigarh belt"],skus:[{p:"#1",n:"Water Spray 100ml",c:554,a:742,nt:"PUSH HARD"},{p:"#2",n:"Lavender Amla Oil 100ml",c:205,a:274,nt:"Good growth"},{p:"#3",n:"Mint Hair Oil 225ml",c:196,a:263,nt:"Supplementary"},{p:"#4",n:"Redensyl Serum 30ml",c:155,a:207,nt:"Supplementary"},{p:"#5",n:"Pro Vit B5 Shampoo 200ml",c:47,a:62,nt:"Supplementary"}]},
+{name:"SABHIK",region:"South Tamil Nadu",stores:202,target:1506,daily:58,vpd:9,lang:"Tamil",wt:376,dist:["Madurai","Dindugal","Virudhunagar","Sivagagai","Rameshwaram","Thuthukudi","Kanniyakumari","Tirunelveli","Theni","Nagarkovil","Thenkasi"],skus:[{p:"#1",n:"Water Spray 100ml",c:1830,a:2449,nt:"PUSH HARD"},{p:"#2",n:"Mint Hair Oil 225ml",c:493,a:660,nt:"Good growth"},{p:"#3",n:"Lavender Amla Oil 100ml",c:159,a:213,nt:"Supplementary"},{p:"#4",n:"Redensyl Serum 30ml",c:69,a:92,nt:"Supplementary"},{p:"#5",n:"Pro Vit B5 Shampoo 200ml",c:58,a:78,nt:"Supplementary"}]},
+{name:"MANJU",region:"South Karnataka (Mysore Belt)",stores:170,target:1268,daily:49,vpd:8,lang:"Kannada",wt:317,dist:["Dakshin Kannada","Udupi","Mysore","Mandya","Tumkur","Hassan","Kodagu"],skus:[{p:"#1",n:"Water Spray 100ml",c:1113,a:1489,nt:"PUSH HARD"},{p:"#2",n:"Mint Hair Oil 225ml",c:371,a:496,nt:"Good growth"},{p:"#3",n:"Lavender Amla Oil 100ml",c:213,a:285,nt:"Supplementary"},{p:"#4",n:"Redensyl Serum 30ml",c:33,a:44,nt:"Supplementary"},{p:"#5",n:"Pro Vit B5 Shampoo 200ml",c:59,a:79,nt:"Supplementary"}]},
+{name:"WASIM",region:"Central & North Tamil Nadu",stores:169,target:1260,daily:48,vpd:8,lang:"Tamil",wt:315,dist:["Coimbatore","Ooty","Tirupur","Erode","Salem","Pudukkottai","Trichy","Dharmapuri","Thanjavur"],skus:[{p:"#1",n:"Water Spray 100ml",c:1830,a:2449,nt:"PUSH HARD"},{p:"#2",n:"Mint Hair Oil 225ml",c:493,a:660,nt:"Good growth"},{p:"#3",n:"Lavender Amla Oil 100ml",c:159,a:213,nt:"Supplementary"},{p:"#4",n:"Redensyl Serum 30ml",c:69,a:92,nt:"Supplementary"},{p:"#5",n:"Pro Vit B5 Shampoo 200ml",c:58,a:78,nt:"Supplementary"}]},
+{name:"RAJ",region:"Mumbai / Goa / Pune",stores:137,target:1022,daily:39,vpd:8,lang:"Hindi/Marathi",wt:256,dist:["Mumbai","Navi Mumbai","Thane","Goa","Pune","Nashik"],skus:[{p:"#1",n:"Water Spray 100ml",c:242,a:324,nt:"PUSH HARD"},{p:"#2",n:"Lavender Amla Oil 100ml",c:87,a:116,nt:"Good growth"},{p:"#3",n:"Mint Hair Oil 225ml",c:72,a:96,nt:"Supplementary"},{p:"#4",n:"Redensyl Serum 30ml",c:21,a:28,nt:"Supplementary"},{p:"#5",n:"Lavender Hair Oil 120ml",c:28,a:37,nt:"Supplementary"}]},
+{name:"SACHIN",region:"Delhi NCR (Noida & Ghaziabad)",stores:112,target:835,daily:32,vpd:6,lang:"Hindi",wt:209,dist:["Noida","Greater Noida","Ghaziabad","Indirapuram","Crossing Republik","Vaishali","Vasundhara"],skus:[{p:"#1",n:"Water Spray 100ml",c:255,a:340,nt:"PUSH HARD"},{p:"#2",n:"Lavender Amla Oil 100ml",c:94,a:126,nt:"Good growth"},{p:"#3",n:"Mint Hair Oil 225ml",c:90,a:120,nt:"Supplementary"},{p:"#4",n:"Redensyl Serum 30ml",c:71,a:95,nt:"Supplementary"},{p:"#5",n:"Pro Vit B5 Shampoo 200ml",c:22,a:29,nt:"Supplementary"}]},
+{name:"RAVI",region:"Punjab & North India",stores:68,target:507,daily:20,vpd:8,lang:"Hindi",wt:127,dist:["Chandigarh","Mohali","Panchkula","Zirakpur","Ambala","Amritsar","Jalandhar","Ludhiana"],skus:[{p:"#1",n:"Water Spray 100ml",c:66,a:88,nt:"PUSH HARD"},{p:"#2",n:"Mint Hair Oil 225ml",c:52,a:70,nt:"Good growth"},{p:"#3",n:"Lavender Amla Oil 100ml",c:5,a:7,nt:"Supplementary"},{p:"#4",n:"Redensyl Serum 30ml",c:3,a:4,nt:"Supplementary"},{p:"#5",n:"Pro Vit B5 Shampoo 200ml",c:1,a:1,nt:"Supplementary"}]}
+];
+const PRODS=[
+{n:"Rosemary Water Hair Spray 100ml",mrp:200,p:180,save:"Save ₹20 (10% OFF)",i:"💧",tag:"⭐ #1 BEST SELLER",pitch:"Just spray — no wash, no oil, no mess!",usps:["Works like Minoxidil — proven, ZERO side effects","Stops hair fall in 30 days, new hairs in 60-90 days","No wash needed — spray morning & night, 30 seconds","Works for men & women — anyone with hair fall","Blocks DHT naturally — #1 cause of hair fall","Cooling mint sensation — customers FEEL it working","₹180 only — affordable, easy repeat purchase","500 Cr+ social media views — already viral!"]},
+{n:"Rosemary Mint Hair Oil 225ml",mrp:355,p:284,save:"Save ₹71 (20% OFF)",i:"🌿",tag:"🔥 BIG BOTTLE",pitch:"Big bottle, big results — thick and strong hair!",usps:["225ml — biggest bottle, great value at ₹284","Rosemary + Peppermint increases blood flow to roots","Reduces dandruff & itch — natural antiseptic","Thicker, stronger hair in 4-6 weeks","Light, non-sticky — not heavy like coconut oil","Works for all hair types — oily, dry, damaged"]},
+{n:"Rosemary Lavender Amla Oil 100ml",mrp:220,p:132,save:"Save ₹88 (40% OFF)",i:"🫙",tag:"💥 40% OFF!",pitch:"Three ingredients, triple power — amla meets lavender!",usps:["40% OFF — ₹220 → just ₹132! Tell every customer!","AMLA — India\'s trusted hair tonic for 5,000 years","Rosemary grows, Lavender stops stress hair fall","Reduces split ends & breakage in 3-4 weeks","Overnight hair mask — apply night, wash morning","Best for dry, damaged, colour-treated hair"]},
+{n:"Rosemary Redensyl Hair Serum 30ml",mrp:750,p:375,save:"Save ₹375 (50% OFF)",i:"⚗️",tag:"💰 50% OFF!",pitch:"Premium serum — regrows 38,000+ hairs in 90 days!",usps:["50% OFF — ₹750 → just ₹375! Biggest discount","Swiss REDENSYL — 38,000+ new hairs in 90 days","Clinically tested, doctor recommended","Reverses hair greying naturally (Melanogray)","Non-oily serum — customers love the texture","Works on bald patches, thinning crowns"]},
+{n:"Pro Vit B5 Tea Tree Shampoo 200ml",mrp:380,p:251,save:"Save ₹129 (34% OFF)",i:"🧴",tag:"✨ Shampoo + Treatment",pitch:"Shampoo + Hair Growth ek saath!",usps:["34% OFF — ₹380 → ₹251. Daily shampoo + treatment","Sulfate-Free — no harsh chemicals, gentle on scalp","Pro Vitamin B5 — hair looks thicker after wash","Tea Tree kills dandruff fungus — medically proven","Rosemary stimulates scalp while washing","Safe for colour-treated hair, smells amazing"]},
+{n:"Rosemary Essential Oil 15ml",mrp:450,p:405,save:"Save ₹45 (10% OFF)",i:"💎",tag:"🌿 100% Pure",pitch:"One drop — add to any oil or shampoo!",usps:["100% pure essential oil — very concentrated","5-6 drops in any oil — supercharges it instantly","3-4 drops in shampoo — makes it growth shampoo","Scalp massage — stimulates follicles directly","Rosemary scent reduces stress (stress = hair fall)","15ml lasts 2-3 months — great value"]},
+{n:"Tea Tree Hair Oil 120ml",mrp:245,p:221,save:"Save ₹24 (10% OFF)",i:"🍃",tag:"🌿 Dandruff Specialist",pitch:"Say goodbye to dandruff — fresh, clean scalp!",usps:["Dermatologist-proven best natural dandruff remedy","Reduces scalp oiliness — stays fresh longer","Stops itching fast — relief in first few uses","Prevents scalp infections — antifungal & antibacterial","Light texture — absorbs quickly, no greasy feeling","Best for oily scalp & frequent dandruff"]},
+{n:"Rosemary Lavender Hair Oil 120ml",mrp:245,p:221,save:"Save ₹24 (10% OFF)",i:"🌸",tag:"😌 Stress Hair Fall",pitch:"Calm your mind, grow your hair — Lavender magic!",usps:["60% of hair fall is stress-related — Lavender fixes this","Lavender calms scalp inflammation & tension","Dual action — Lavender calms, Rosemary grows","Wonderful fragrance — customers love it instantly","Promotes deep sleep at night — improves hair health","Gentle on sensitive scalp — no harsh chemicals"]},
+{n:"Castor Hexane Free Oil 120ml",mrp:245,p:221,save:"Save ₹24 (10% OFF)",i:"🥥",tag:"💪 4-in-1 Oil",pitch:"Hair, brows, lashes AND beard — one oil, four uses!",usps:["HEXANE FREE — 100% pure, most others use chemicals","Thickens eyebrows — visible in 4-6 weeks","Grows eyelashes — #1 home remedy for thin lashes","Beard/moustache growth — Castor + Rosemary combo","Strengthens weak hair — nourishes root to tip","One bottle, four uses — hair, brows, lashes, beard!"]}
+];
+const SKU_NAMES=["Water Spray 100ml","Mint Hair Oil 225ml","Lavender Amla Oil 100ml","Redensyl Serum 30ml","Pro Vit B5 Shampoo 200ml","Essential Oil 15ml","Tea Tree Hair Oil 120ml","Lavender Hair Oil 120ml","Castor Oil 120ml"];
+const SKU_ICONS=["💧","🌿","🫙","⚗️","🧴","💎","🍃","🌸","🥥"];
+
+let sup=null,appData={},selIdx=null,photoTaken=false,photoBase64=null;
+const LS="sf_data",LSS="sf_sup";
+function ld(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch{return {}}}
+function sv(d){localStorage.setItem(LS,JSON.stringify(d))}
+function myData(){return appData[sup.name]||(appData[sup.name]={visits:[],weekly:{}})}
+
+// LOGIN
+function initLogin(){
+  const list=document.getElementById('supList');
+  list.innerHTML=SUPS.map((s,i)=>`<button class="sup-btn" onclick="selSup(${i})" id="sb${i}"><div><div style="color:#fff;font-size:14px;font-weight:600">${s.name}</div><div class="mono" style="color:#9FE1CB;font-size:11px;margin-top:2px">${s.region}</div></div><div class="mono" style="color:${s.role==='overseer'?'#EF9F27':'#5DCAA5'};font-size:11px">${s.role==='overseer'?'Overseer':s.stores+' stores'}</div></button>`).join('');
+}
+function selSup(i){
+  if(selIdx!==null)document.getElementById('sb'+selIdx).classList.remove('selected');
+  selIdx=i;document.getElementById('sb'+i).classList.add('selected');
+  const btn=document.getElementById('loginBtn');btn.disabled=false;btn.style.background='#1D9E75';btn.style.color='#fff';btn.style.cursor='pointer';
+}
+function doLogin(){
+  if(selIdx===null)return;
+  sup=SUPS[selIdx];localStorage.setItem(LSS,JSON.stringify(sup));
+  appData=ld();document.getElementById('loginScreen').style.display='none';
+  document.getElementById('navbar').style.display='flex';nav('dashboard');
+}
+
+// NAVIGATION
+function nav(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(screen+'Screen').classList.add('active');
+  document.getElementById(screen+'Screen').classList.add('fade-in');
+  document.querySelectorAll('.navbar button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));
+  if(screen==='dashboard')renderDash();
+  if(screen==='visit')renderVisit();
+  if(screen==='weekly')renderWeekly();
+  if(screen==='products')renderProducts();
+  if(screen==='region')renderRegion();
+  if(screen==='sync')renderSync();
+}
+
+// DASHBOARD
+function renderDash(){
+  const d=myData(),today=new Date().toISOString().slice(0,10);
+  const todayV=d.visits.filter(v=>v.date===today).length;
+  const totalU=d.visits.reduce((s,v)=>s+(v.totalUnits||0),0);
+  const isOverseer=sup.role==='overseer';
+  const pct=isOverseer?0:Math.min(100,Math.round(totalU/sup.target*100));
+  const pending=d.visits.filter(v=>!v.synced).length+Object.values(d.weekly).filter(w=>!w.synced).length;
+  document.getElementById('dashName').textContent=sup.name;
+  document.getElementById('dashRegion').textContent=sup.region;
+  if(isOverseer){
+    document.getElementById('dashTarget').textContent='Tracker';
+    document.getElementById('dashProgressBar').style.width='0%';
+    document.getElementById('dashUnits').textContent=totalU+' units logged';
+    document.getElementById('dashPct').textContent=d.visits.length+' visits';
+  }else{
+    document.getElementById('dashTarget').textContent=sup.target.toLocaleString();
+    document.getElementById('dashProgressBar').style.width=pct+'%';
+    document.getElementById('dashProgressBar').style.background=pct>=80?'#97C459':pct>=50?'#EF9F27':'#F09595';
+    document.getElementById('dashUnits').textContent=totalU+' units logged';
+    document.getElementById('dashPct').textContent=pct+'%';
+  }
+  document.getElementById('dashDaily').textContent=isOverseer?'—':sup.daily;
+  document.getElementById('dashVisitDay').textContent=isOverseer?'—':sup.vpd;
+  document.getElementById('dashToday').textContent=todayV;
+  const tip=TIPS[new Date().getDay()];
+  document.getElementById('dashTip').innerHTML=`<div class="mono" style="font-size:11px;font-weight:700;color:#854F0B;margin-bottom:4px">${tip.t} — ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()]}</div><div style="font-size:13px;color:#633806;line-height:1.5">${isOverseer?'Visit any Apollo store across India. Log your visit and observations.':tip.d}</div>`;
+  document.getElementById('syncBadge').innerHTML=`<div style="width:7px;height:7px;border-radius:50%;background:${pending>0?'#EF9F27':'#97C459'}"></div>${pending>0?pending+' pending':'Synced'}`;
+  document.getElementById('syncBadge').style.color=pending>0?'#BA7517':'#639922';
+}
+
+// STORE VISIT
+function renderVisit(){
+  document.getElementById('vSuccess').style.display='none';
+  document.getElementById('vWhatsappBox').style.display='none';
+  document.getElementById('vNoPhotoBox').style.display='none';
+  document.querySelectorAll('#visitScreen > *').forEach(el=>el.style.display='');
+  document.getElementById('vSuccess').style.display='none';
+  document.getElementById('vStoreName').value='';document.getElementById('vNotes').value='';photoTaken=false;photoBase64=null;lastVisitFile=null;lastVisitMsg='';
+  document.getElementById('vPhotoBtn').innerHTML='<div style="font-size:24px;margin-bottom:4px">📸</div><div style="font-size:13px;color:#888780">Tap to take shelf photo</div>';
+  document.getElementById('vPhotoBtn').style.border='2px dashed #D3D1C7';
+  document.getElementById('vSkuInputs').innerHTML=SKU_NAMES.map((s,i)=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="flex:1;font-size:13px;color:#444441">${SKU_ICONS[i]} ${s}</div><input type="number" inputmode="numeric" min="0" class="input-sm" id="sku${i}" value="" placeholder="0" oninput="calcTotal()"></div>`).join('');
+  document.getElementById('vChecks').innerHTML=[{k:'eyeLevel',l:'Products at eye level?'},{k:'stockOk',l:'Stock available on shelf?'},{k:'staffBriefed',l:'Spoke to pharmacist/staff?'},{k:'photoTaken',l:'Shelf photo taken?'}].map(c=>`<button class="check-btn" id="chk_${c.k}" onclick="toggleCheck('${c.k}')"><div class="check-dot"></div><span style="font-size:13px;color:#5F5E5A">${c.l}</span></button>`).join('');
+  document.getElementById('vTotal').textContent='Total: 0 units';
+}
+function calcTotal(){
+  let t=0;for(let i=0;i<SKU_NAMES.length;i++)t+=parseInt(document.getElementById('sku'+i).value)||0;
+  document.getElementById('vTotal').textContent='Total: '+t+' units';
+}
+function toggleCheck(k){
+  const btn=document.getElementById('chk_'+k);
+  btn.classList.toggle('checked');
+  btn.querySelector('.check-dot').textContent=btn.classList.contains('checked')?'✓':'';
+}
+function handlePhoto(input){
+  if(input.files&&input.files[0]){
+    const file=input.files[0];
+    const reader=new FileReader();
+    reader.onload=function(e){
+      const img=new Image();
+      img.onload=function(){
+        const canvas=document.createElement('canvas');
+        const maxW=800;const scale=Math.min(1,maxW/img.width);
+        canvas.width=img.width*scale;canvas.height=img.height*scale;
+        const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        photoBase64=canvas.toDataURL('image/jpeg',0.6).split(',')[1];
+        photoTaken=true;
+        document.getElementById('vPhotoBtn').innerHTML='<img src="'+canvas.toDataURL('image/jpeg',0.6)+'" style="width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin-bottom:6px"><div class="mono" style="font-size:11px;color:#0F6E56">Photo captured — tap to retake</div>';
+        document.getElementById('vPhotoBtn').style.border='1.5px solid #5DCAA5';
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+}
+var lastVisitFile=null;var lastVisitMsg='';
+function submitVisit(){
+  const name=document.getElementById('vStoreName').value.trim();
+  if(!name){alert('Please enter store name');return;}
+  const units={};let total=0;
+  SKU_NAMES.forEach((s,i)=>{const v=parseInt(document.getElementById('sku'+i).value)||0;units[s]=v;total+=v;});
+  const checks={eyeLevel:document.getElementById('chk_eyeLevel').classList.contains('checked'),stockOk:document.getElementById('chk_stockOk').classList.contains('checked'),staffBriefed:document.getElementById('chk_staffBriefed').classList.contains('checked'),photoTaken:document.getElementById('chk_photoTaken').classList.contains('checked')};
+  const visit={id:Date.now(),date:new Date().toISOString().slice(0,10),time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),storeName:name,units:units,totalUnits:total,checks:checks,notes:document.getElementById('vNotes').value,hasPhoto:photoTaken,photoData:photoBase64||null,synced:false};
+  const d=myData();d.visits.push(visit);appData[sup.name]=d;sv(appData);
+
+  // Build WhatsApp message
+  const date=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  const time=visit.time;
+  let msg='*Soulflower Store Visit*\n';
+  msg+='👤 '+sup.name+' | '+sup.region+'\n';
+  msg+='📍 '+name+'\n';
+  msg+='📅 '+date+' '+time+'\n\n';
+  msg+='*Units Sold:*\n';
+  SKU_NAMES.forEach((s,i)=>{const v=units[s]||0;if(v>0)msg+=SKU_ICONS[i]+' '+s+': '+v+'\n';});
+  msg+='📦 *Total: '+total+' units*\n\n';
+  msg+='*Checklist:*\n';
+  msg+=(checks.eyeLevel?'✅':'❌')+' Eye Level\n';
+  msg+=(checks.stockOk?'✅':'❌')+' Stock OK\n';
+  msg+=(checks.staffBriefed?'✅':'❌')+' Staff Briefed\n';
+  if(visit.notes)msg+='\n📝 '+visit.notes+'\n';
+  lastVisitMsg=msg;
+
+  // Store photo file for WhatsApp sharing
+  lastVisitFile=null;
+  if(photoTaken&&photoBase64){
+    try{
+      var byteChars=atob(photoBase64);var byteArr=new Uint8Array(byteChars.length);
+      for(var j=0;j<byteChars.length;j++)byteArr[j]=byteChars.charCodeAt(j);
+      var blob=new Blob([byteArr],{type:'image/jpeg'});
+      var fname=name.replace(/[^a-zA-Z0-9]/g,'_')+'_'+date+'.jpg';
+      try{lastVisitFile=new File([byteArr],fname,{type:'image/jpeg'});}
+      catch(fe){lastVisitFile=blob;lastVisitFile.name=fname;}
+    }catch(e){lastVisitFile=null;}
+  }
+
+  // Show success screen
+  document.getElementById('vSuccess').style.display='block';
+  document.getElementById('vSuccessInfo').textContent=name+' — '+total+' units';
+  document.querySelectorAll('#visitScreen > div:not(#vSuccess), #visitScreen > label, #visitScreen > button.btn-primary, #visitScreen > .mono').forEach(el=>{if(el.id!=='vSuccess')el.style.display='none';});
+
+  // Always show WhatsApp share button
+  document.getElementById('vWhatsappBox').style.display='block';
+  if(!photoTaken){
+    document.getElementById('vNoPhotoBox').style.display='block';
+  }else{
+    document.getElementById('vNoPhotoBox').style.display='none';
+  }
+}
+
+function shareToWhatsApp(){
+  var waText=encodeURIComponent(lastVisitMsg+(photoTaken?'\n📸 Please attach shelf photo from gallery':''));
+  // Try native share API first (works on both iOS Safari and Android Chrome)
+  if(lastVisitFile&&navigator.share){
+    var shareData={text:lastVisitMsg};
+    // Check if file sharing is supported
+    try{
+      if(navigator.canShare&&navigator.canShare({files:[lastVisitFile]})){
+        shareData.files=[lastVisitFile];
+      }
+    }catch(e){}
+    navigator.share(shareData).catch(function(){
+      try{window.open('https://wa.me/?text='+waText,'_blank');}catch(e){window.top.location='https://wa.me/?text='+waText;}
+    });
+  }else{
+    // Direct WhatsApp link (works everywhere)
+    try{window.open('https://wa.me/?text='+waText,'_blank');}catch(e){window.top.location='https://wa.me/?text='+waText;}
+  }
+}
+
+// WEEKLY TRACKER
+function renderWeekly(){
+  const d=myData();
+  const isOverseer=sup.role==='overseer';
+  document.getElementById('weeklyTargetLabel').textContent=isOverseer?'Log your weekly store visits across India':'Weekly target: '+sup.wt+' units';
+  let html='';
+  for(let wk=1;wk<=4;wk++){
+    const w=d.weekly[wk]||{};const onTrack=isOverseer?true:(parseInt(w.units)||0)>=sup.wt;
+    html+=`<div class="card-white"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:14px;font-weight:700;color:#143D2B">Week ${wk}</div>${w.units||w.storesVisited?`<div class="badge" style="background:${onTrack?'#E1F5EE':'#FCEBEB'};color:${onTrack?'#0F6E56':'#A32D2D'}">${isOverseer?'Logged ✓':onTrack?'On Track ✓':'Behind Target'}</div>`:''}</div><div class="grid-2" style="margin-bottom:10px"><div><label class="mono" style="font-size:10px;color:#888780">Stores Visited</label><input type="number" inputmode="numeric" class="input-sm" style="width:100%;margin-top:4px" value="${w.storesVisited||''}" placeholder="0" onchange="saveWeek(${wk},'storesVisited',this.value)"></div><div><label class="mono" style="font-size:10px;color:#888780">Units Sold</label><input type="number" inputmode="numeric" class="input-sm" style="width:100%;margin-top:4px" value="${w.units||''}" placeholder="0" onchange="saveWeek(${wk},'units',this.value)"></div></div><div><label class="mono" style="font-size:10px;color:#888780">${isOverseer?'Cities Visited / Observations':'Problem Stores'}</label><input class="input" style="margin-top:4px;font-size:13px" value="${w.problems||''}" placeholder="${isOverseer?'e.g. Visited Mumbai, Pune stores...':'List any problem stores...'}" onchange="saveWeek(${wk},'problems',this.value)"></div></div>`;
+  }
+  document.getElementById('weeklyCards').innerHTML=html;
+  const total=Object.values(d.weekly).reduce((s,w)=>s+(parseInt(w.units)||0),0);
+  document.getElementById('weeklyTotal').textContent=isOverseer?total+' units observed':total+' / '+sup.target;
+}
+function saveWeek(wk,field,val){
+  const d=myData();if(!d.weekly[wk])d.weekly[wk]={};
+  d.weekly[wk][field]=val;d.weekly[wk].synced=false;
+  appData[sup.name]=d;sv(appData);
+}
+
+// PRODUCTS
+function renderProducts(){
+  document.getElementById('prodLang').textContent='Language: '+sup.lang;
+  document.getElementById('productCards').innerHTML=PRODS.map((p,i)=>`<div class="card-white" style="cursor:pointer" onclick="toggleProd(${i})"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;align-items:center;gap:8px;flex:1"><span style="font-size:20px">${p.i}</span><div><div style="font-size:14px;font-weight:600;color:#143D2B">${p.n}</div><div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span class="mono" style="font-size:13px;font-weight:600;color:#1D9E75">₹${p.p}</span><span class="mono" style="font-size:11px;color:#888780;text-decoration:line-through">MRP ₹${p.mrp}</span></div><div style="display:flex;gap:4px;margin-top:4px"><span class="mono" style="font-size:10px;padding:2px 6px;border-radius:4px;background:#E1F5EE;color:#0F6E56">${p.save}</span>${p.tag?'<span class="mono" style="font-size:10px;padding:2px 6px;border-radius:4px;background:#FFFBEB;color:#854F0B">'+p.tag+'</span>':''}</div></div></div><span id="prodArr${i}" style="font-size:14px;color:#888780;transition:transform .2s">▾</span></div><div class="expand-content" id="prodEx${i}"><div style="background:#FFFBEB;border-radius:8px;padding:10px 12px;margin-bottom:12px"><div class="mono" style="font-size:10px;color:#854F0B;margin-bottom:2px">SAY THIS TO STAFF</div><div style="font-size:14px;font-weight:600;color:#633806">"${p.pitch}"</div></div><div class="mono" style="font-size:12px;color:#5F5E5A;margin-bottom:8px">KEY SELLING POINTS</div>${p.usps.map(u=>`<div style="display:flex;gap:8px;margin-bottom:6px;font-size:13px;color:#444441;line-height:1.4"><span style="color:#1D9E75;font-weight:700">→</span><span>${u}</span></div>`).join('')}</div></div>`).join('');
+}
+function toggleProd(i){
+  const ex=document.getElementById('prodEx'+i);ex.classList.toggle('open');
+  document.getElementById('prodArr'+i).style.transform=ex.classList.contains('open')?'rotate(180deg)':'none';
+}
+
+// REGION
+function renderRegion(){
+  document.getElementById('regTitle').textContent=sup.region;
+  document.getElementById('regSub').textContent=sup.role==='overseer'?'PAN India field visits | '+sup.lang:sup.stores+' stores | '+sup.dist.length+' districts | '+sup.lang;
+  document.getElementById('regDistricts').innerHTML=sup.dist.map(d=>`<span class="pill" style="background:#FBEAF0;border:1px solid #ED93B1;color:#72243E">${d}</span>`).join('');
+  if(sup.role==='overseer'||sup.skus.length===0){
+    document.getElementById('regSkus').innerHTML='<div class="card-white" style="text-align:center;padding:24px"><div style="font-size:20px;margin-bottom:8px">🇮🇳</div><div style="font-size:14px;font-weight:600;color:#143D2B">PAN India Overseer</div><div class="mono" style="font-size:12px;color:#888780;margin-top:4px">No fixed SKU targets — log visits from any Apollo store across India</div></div>';
+    return;
+  }
+  document.getElementById('regSkus').innerHTML=sup.skus.map((s,i)=>{
+    const pct=Math.round(s.c/s.a*100);
+    return `<div style="background:${i<2?'#E1F5EE':'#F6F5F0'};border:1.5px solid ${i<2?'#5DCAA5':'#E8E6DF'};border-radius:12px;padding:14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div><div class="mono" style="font-size:10px;color:${i<2?'#0F6E56':'#888780'}">PRIORITY ${s.p}</div><div style="font-size:14px;font-weight:600;color:#143D2B;margin-top:2px">${s.n}</div></div><div style="text-align:right"><div style="font-size:16px;font-weight:700;color:#1D6B4F">${s.a}</div><div class="mono" style="font-size:10px;color:#888780">target</div></div></div><div class="progress-bar"><div class="progress-fill" style="background:${pct>=80?'#1D9E75':pct>=50?'#EF9F27':'#E24B4A'};width:${Math.min(100,pct)}%"></div></div><div style="display:flex;justify-content:space-between;margin-top:4px" class="mono" style="font-size:10px;color:#888780"><span style="font-size:10px;color:#888780">Current: ${s.c}</span><span style="font-size:10px;color:#888780">${s.nt}</span></div></div>`;
+  }).join('');
+}
+
+// SYNC
+function renderSync(){
+  const d=myData(),pv=d.visits.filter(v=>!v.synced).length,pw=Object.values(d.weekly).filter(w=>!w.synced).length,tp=pv+pw;
+  const logs=JSON.parse(localStorage.getItem('sf_log_'+sup.name)||'[]');
+  const last=localStorage.getItem('sf_last_'+sup.name);
+  document.getElementById('syncLastTime').textContent=last?'Last sync: '+new Date(last).toLocaleString('en-IN'):'Ready to sync';
+  document.getElementById('syncTotalVisits').textContent=d.visits.length;
+  document.getElementById('syncPending').textContent=tp;document.getElementById('syncPending').style.color=tp>0?'#BA7517':'#0F6E56';
+  document.getElementById('syncPendingCard').style.background=tp>0?'#FFFBEB':'#E1F5EE';
+  document.getElementById('syncDoneCount').textContent=logs.filter(l=>l.s==='ok').length;
+  const photoCount=d.visits.filter(v=>!v.synced&&v.photoData).length;
+  document.getElementById('syncItems').innerHTML=[{l:'Store Visit Logs',c:pv,s:'Store Visits tab',ds:'Store name, units, checklist, notes'},{l:'Shelf Photos',c:photoCount,s:'Google Drive folder',ds:'Auto-organized by supervisor + date'},{l:'Weekly Tracker',c:pw,s:'Weekly Tracker tab',ds:'W1-W4 stores visited, units sold'},{l:'Summary Update',c:tp>0?1:0,s:'Summary tab',ds:'Your total progress vs April target'}].map(it=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-bottom:6px;border-radius:10px;background:#F6F5F0;border:1px solid #E8E6DF"><div style="flex:1"><div style="font-size:13px;font-weight:600;color:#444441">${it.l}</div><div class="mono" style="font-size:10px;color:#888780;margin-top:2px">${it.ds}</div></div><div class="badge" style="background:${it.c>0?'#FFFBEB':'#E1F5EE'};color:${it.c>0?'#854F0B':'#0F6E56'};margin-left:8px;white-space:nowrap">${it.c>0?it.c+' new':'Done ✓'}</div></div>`).join('');
+  const btn=document.getElementById('syncBtn');btn.disabled=tp===0;btn.textContent=tp===0?'All Synced — Nothing to Send':'Sync Now ('+tp+' items) ↗';
+  document.getElementById('syncDoneMsg').style.display='none';document.getElementById('syncError').style.display='none';btn.style.display='block';
+  if(logs.length>0){
+    document.getElementById('syncHistory').innerHTML='<div class="mono" style="font-size:12px;color:#5F5E5A;margin-bottom:8px">RECENT SYNCS</div>'+logs.slice(0,5).map(l=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:4px;border-radius:8px;background:${l.s==='ok'?'#F6F5F0':'#FCEBEB'}"><div class="mono" style="font-size:11px;color:#5F5E5A">${new Date(l.t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</div><div class="mono" style="font-size:11px;color:${l.s==='ok'?'#639922':'#A32D2D'}">${l.s==='ok'?l.v+'v + '+l.w+'w'+(l.p?' + '+l.p+'📷':'')+' ✓':'Failed'}</div></div>`).join('');
+  }
+}
+async function doSync(){
+  const d=myData(),pv=d.visits.filter(v=>!v.synced),pw={};
+  Object.entries(d.weekly).forEach(([wk,w])=>{if(!w.synced)pw[wk]=w;});
+  const btn=document.getElementById('syncBtn');btn.disabled=true;btn.textContent='Sending data...';btn.style.background='#888780';
+  document.getElementById('syncError').style.display='none';
+
+  // Strip photo data for the main sync (photos sent separately to avoid URL size limits)
+  const visitsNoPhotos=pv.map(v=>{const c={...v};delete c.photoData;return c;});
+  const payload={supervisor:sup.name,region:sup.region,totalStores:sup.stores,aprilTarget:sup.target,weeklyTarget:sup.wt,visits:visitsNoPhotos,weekly:pw,syncedAt:new Date().toISOString()};
+
+  try{
+    // Method: Google Apps Script doGet with data as URL parameter
+    // This bypasses ALL CORS issues — script tags don't have CORS restrictions
+    const jsonStr=JSON.stringify(payload);
+    const encoded=encodeURIComponent(jsonStr);
+
+    // If data fits in URL (under 8000 chars), use GET — most reliable
+    if(encoded.length<8000){
+      const result=await new Promise(function(resolve,reject){
+        const callbackName='sfcb_'+Date.now();
+        const timeout=setTimeout(function(){delete window[callbackName];reject(new Error('Timeout'));},20000);
+        window[callbackName]=function(response){
+          clearTimeout(timeout);delete window[callbackName];resolve(response);
+        };
+        const script=document.createElement('script');
+        script.src=WEBHOOK+'?data='+encoded+'&callback='+callbackName;
+        script.onerror=function(){clearTimeout(timeout);delete window[callbackName];reject(new Error('Network error'));};
+        document.body.appendChild(script);
+        setTimeout(function(){try{document.body.removeChild(script);}catch(e){}},25000);
+      });
+      if(result&&result.status==='error')throw new Error(result.message||'Script error');
+    }else{
+      // For large payloads, split into chunks via multiple GET calls
+      // First send visits without photos
+      const basePayload={supervisor:sup.name,region:sup.region,totalStores:sup.stores,aprilTarget:sup.target,weeklyTarget:sup.wt,visits:[],weekly:pw,syncedAt:new Date().toISOString()};
+      await sendViaScript(WEBHOOK,basePayload);
+      // Then send visits in batches of 3
+      for(let i=0;i<visitsNoPhotos.length;i+=3){
+        const batch={supervisor:sup.name,region:sup.region,totalStores:sup.stores,aprilTarget:sup.target,weeklyTarget:sup.wt,visits:visitsNoPhotos.slice(i,i+3),weekly:{},syncedAt:new Date().toISOString()};
+        btn.textContent='Sending visit '+(i+1)+' of '+visitsNoPhotos.length+'...';
+        await sendViaScript(WEBHOOK,batch);
+      }
+    }
+
+    // Now send photos separately (one per visit that has photo data)
+    const photosToSend=pv.filter(v=>v.photoData);
+    for(let i=0;i<photosToSend.length;i++){
+      btn.textContent='Uploading photo '+(i+1)+' of '+photosToSend.length+'...';
+      const photoPayload={supervisor:sup.name,type:'photo',date:photosToSend[i].date,time:photosToSend[i].time,storeName:photosToSend[i].storeName,photoData:photosToSend[i].photoData};
+      // Photos must use POST via iframe (too large for GET)
+      await sendViaIframe(WEBHOOK,photoPayload);
+    }
+
+    const now=new Date().toISOString();
+    d.visits.forEach(v=>{v.synced=true;delete v.photoData;});
+    Object.values(d.weekly).forEach(w=>w.synced=true);
+    appData[sup.name]=d;sv(appData);localStorage.setItem('sf_last_'+sup.name,now);
+    const photos=photosToSend.length;
+    const logs=JSON.parse(localStorage.getItem('sf_log_'+sup.name)||'[]');
+    logs.unshift({t:now,v:pv.length,w:Object.keys(pw).length,p:photos,s:'ok'});
+    localStorage.setItem('sf_log_'+sup.name,JSON.stringify(logs.slice(0,20)));
+    btn.style.display='none';document.getElementById('syncDoneMsg').style.display='block';
+  }catch(err){
+    document.getElementById('syncError').textContent='Sync failed: '+err.message+'. Check internet and try again.';
+    document.getElementById('syncError').style.display='block';
+    const logs=JSON.parse(localStorage.getItem('sf_log_'+sup.name)||'[]');
+    logs.unshift({t:new Date().toISOString(),v:pv.length,w:Object.keys(pw).length,p:0,s:'err'});
+    localStorage.setItem('sf_log_'+sup.name,JSON.stringify(logs.slice(0,20)));
+    btn.disabled=false;btn.textContent='Retry Sync ↗';btn.style.background='#1D9E75';
+  }
+}
+
+function sendViaScript(url,payload){
+  return new Promise(function(resolve,reject){
+    const cb='sfcb_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+    const timeout=setTimeout(function(){delete window[cb];reject(new Error('Timeout'));},25000);
+    window[cb]=function(r){clearTimeout(timeout);delete window[cb];resolve(r);};
+    const s=document.createElement('script');
+    s.src=url+'?data='+encodeURIComponent(JSON.stringify(payload))+'&callback='+cb;
+    s.onerror=function(){clearTimeout(timeout);delete window[cb];reject(new Error('Network error'));};
+    document.body.appendChild(s);
+    setTimeout(function(){try{document.body.removeChild(s);}catch(e){}},30000);
+  });
+}
+
+function sendViaIframe(url,payload){
+  return new Promise(function(resolve){
+    const timeout=setTimeout(function(){resolve('timeout');},20000);
+    const iframe=document.createElement('iframe');
+    iframe.name='sf_photo_'+Date.now();iframe.style.display='none';
+    document.body.appendChild(iframe);
+    const form=document.createElement('form');
+    form.method='POST';form.action=url;form.target=iframe.name;
+    const input=document.createElement('input');
+    input.type='hidden';input.name='payload';input.value=JSON.stringify(payload);
+    form.appendChild(input);document.body.appendChild(form);
+    iframe.onload=function(){clearTimeout(timeout);
+      setTimeout(function(){try{document.body.removeChild(iframe);document.body.removeChild(form);}catch(e){}},500);
+      resolve('ok');
+    };
+    form.submit();
+  });
+}
+function switchUser(){localStorage.removeItem(LSS);location.reload();}
+
+// INIT
+(function(){
+  if(!localStorage.getItem('sf_reset_v3')){localStorage.clear();localStorage.setItem('sf_reset_v3','done');}
+  initLogin();
+  const stored=localStorage.getItem(LSS);
+  if(stored){sup=JSON.parse(stored);appData=ld();
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('navbar').style.display='flex';nav('dashboard');
+  }
+})();
+</script>
+</body>
+</html>
